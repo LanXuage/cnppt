@@ -155,6 +155,18 @@ def test_parse_shape_id(pptx_text_box_only_bytes):
     assert isinstance(shape["_id"], int)
 
 
+def test_parse_picture_passes_validation(pptx_picture_bytes):
+    """图片解析结果应通过 schema 校验（regression: parser 输出的
+    _image_content_type / _image_size 字段原不在 schema 白名单中）。"""
+    data = parse(io.BytesIO(pptx_picture_bytes))
+    shapes = data["slides"][0]["shapes"]
+    assert any(s["type"] == "picture" for s in shapes), "fixture 未包含 picture"
+
+    # 应不抛异常
+    validate(data)
+    assert is_valid(data)
+
+
 def test_parse_bbox_integers(pptx_shapes_bytes):
     """bbox 各字段都是整数。"""
     data = parse(io.BytesIO(pptx_shapes_bytes))

@@ -61,6 +61,8 @@
         "subtype":      { "type": "string",  "description": "自选图形子类型，见 $defs 中的 auto_shape_subtypes，仅 type=auto_shape" },
         "role":         { "type": "string",  "enum": ["TITLE","BODY","CENTER_TITLE","SUBTITLE","CONTENT","PICTURE","TABLE","CHART","DATE","FOOTER","SLIDE_NUMBER"], "description": "占位符角色，仅 type=placeholder" },
         "src":          { "type": "string",  "description": "图片文件路径，仅 type=picture" },
+        "_image_content_type": { "type": "string",  "description": "内嵌图片 MIME 类型（只读），parser 自动填充，仅 type=picture" },
+        "_image_size": { "type": "integer", "description": "内嵌图片字节大小（只读），parser 自动填充，仅 type=picture" },
 
         "col_widths":   { "type": "array",   "items": { "type": "integer" }, "description": "每列宽度（EMU），仅 type=table" },
         "rows":         { "type": "array",   "items": { "$ref": "#/$defs/table_row" }, "description": "表格行数据，仅 type=table" },

@@ -131,7 +131,7 @@
           "subtype": "ROUNDED_RECTANGLE",
           "name": "Badge NEW",
           "z": 8,
-          "bbox": { "left": 10600000, "top": 3400000, "width": 1400000, "height": 600000 },
+          "bbox": { "left": 10600000, "top": 4200000, "width": 1400000, "height": 1400000 },
           "fill": { "type": "solid", "color": "#DA3633" },
           "p": [
             {
@@ -150,8 +150,9 @@
       ],
       "_gaps": [
         { "a": 3, "b": 4, "dir": "v", "gap": 100000 },
-        { "a": 4, "b": 5, "dir": "v", "gap": 400000 },
         { "a": 5, "b": 6, "dir": "v", "gap": 200000 },
+        { "a": 7, "b": 9, "dir": "v", "gap": 200000 },
+        { "a": 4, "b": 5, "dir": "v", "gap": 400000 },
         { "a": 5, "b": 7, "dir": "h", "gap": 700000 },
         { "a": 6, "b": 8, "dir": "h", "gap": 700000 }
       ]
