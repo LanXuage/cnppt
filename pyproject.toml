@@ -1,0 +1,25 @@
+[project]
+name = "cnppt"
+version = "0.1.0"
+description = "PPTX ↔ LLM 中间格式转换工具 — 将 PPTX 解析为 LLM 友好的 JSON，并支持将编辑后的 JSON 还原为 PPTX"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-pptx>=0.6.21",
+    "click>=8.0",
+    "jsonschema>=4.0",
+]
+
+[project.scripts]
+cnppt = "cnppt.cli:main"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+cnppt = ["schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

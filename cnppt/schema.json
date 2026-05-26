@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cnppt.dev/schema/v2",
+  "title": "CNPPT Intermediate Format v2",
+  "description": "PPTX ↔ LLM 中间表示格式。parser 将 PPTX 转为此格式，LLM 编辑此格式，builder 将其还原为 PPTX。\n\n约定：\n- 以下划线 _ 开头的字段由 parser 自动计算或 builder 自动生成，LLM 不需要编辑。\n- 坐标统一使用 EMU（English Metric Units，1 inch = 914400 EMU）。\n- 颜色统一使用 #RRGGBB 或 #AARRGGBB hex 字符串。\n- 默认值不出现在 JSON 中，以节省 token。\n- 所有对象可选地包含 _comment 字段，供 LLM 标注意图，builder 忽略。",
+
+  "type": "object",
+  "required": ["slides"],
+  "properties": {
+    "width": {
+      "type": "integer",
+      "description": "幻灯片宽度（EMU），默认 12192000（16:9）"
+    },
+    "height": {
+      "type": "integer",
+      "description": "幻灯片高度（EMU），默认 6858000（16:9）"
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/slide" }
+    },
+    "$schema":  { "type": "string", "description": "JSON Schema 引用，可选元数据" },
+    "_comment": { "type": "string" }
+  },
+  "additionalProperties": false,
+
+  "$defs": {
+
+    "slide": {
+      "type": "object",
+      "required": ["index", "shapes"],
+      "properties": {
+        "index":        { "type": "integer", "description": "幻灯片序号，从 0 开始" },
+        "layout":       { "type": "string",  "description": "版式名称，如 'Title Slide', 'Blank'" },
+        "bg_color":     { "$ref": "#/$defs/color", "description": "背景色，null 或不出现 = 透明/主题默认" },
+        "notes":        { "type": "string",  "description": "演讲者备注" },
+        "shapes":       { "type": "array",   "items": { "$ref": "#/$defs/shape" }, "description": "元素列表，按 z 升序（先渲染的在前）" },
+        "_overlaps":    { "type": "array",   "items": { "$ref": "#/$defs/overlap" } },
+        "_gaps":        { "type": "array",   "items": { "$ref": "#/$defs/gap" } },
+        "_comment":     { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "shape": {
+      "type": "object",
+      "required": ["type", "bbox"],
+      "properties": {
+        "_id":          { "type": "integer", "description": "形状唯一标识，builder 自动分配，parser 从原始 shape_id 读取" },
+        "type":         { "type": "string",  "enum": ["text_box", "auto_shape", "picture", "table", "group", "placeholder"] },
+        "name":         { "type": "string",  "description": "形状名称" },
+        "z":            { "type": "integer", "minimum": 0, "description": "层叠序号，越大越上层；不出现时按数组顺序隐式递增（数组末 = 最上层）" },
+        "bbox":         { "$ref": "#/$defs/bbox" },
+        "rotation":     { "type": "number",  "default": 0, "description": "旋转角度（度）" },
+        "flip_h":       { "type": "boolean", "default": false, "description": "水平翻转" },
+        "flip_v":       { "type": "boolean", "default": false, "description": "垂直翻转" },
+        "fill":         { "$ref": "#/$defs/fill" },
+        "line":         { "$ref": "#/$defs/line" },
+
+        "subtype":      { "type": "string",  "description": "自选图形子类型，见 $defs 中的 auto_shape_subtypes，仅 type=auto_shape" },
+        "role":         { "type": "string",  "enum": ["TITLE","BODY","CENTER_TITLE","SUBTITLE","CONTENT","PICTURE","TABLE","CHART","DATE","FOOTER","SLIDE_NUMBER"], "description": "占位符角色，仅 type=placeholder" },
+        "src":          { "type": "string",  "description": "图片文件路径，仅 type=picture" },
+
+        "col_widths":   { "type": "array",   "items": { "type": "integer" }, "description": "每列宽度（EMU），仅 type=table" },
+        "rows":         { "type": "array",   "items": { "$ref": "#/$defs/table_row" }, "description": "表格行数据，仅 type=table" },
+
+        "p":            { "type": "array",   "items": { "$ref": "#/$defs/paragraph" }, "description": "段落，仅 type=text_box|auto_shape|placeholder" },
+        "shapes":       { "type": "array",   "items": { "$ref": "#/$defs/shape" }, "description": "子形状，仅 type=group。注意：子 shape 的 bbox 坐标相对于父 group 的左上角" },
+
+        "_comment":     { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "bbox": {
+      "type": "object",
+      "required": ["left", "top", "width", "height"],
+      "properties": {
+        "left":   { "type": "integer" },
+        "top":    { "type": "integer" },
+        "width":  { "type": "integer" },
+        "height": { "type": "integer" }
+      },
+      "description": "包围盒（EMU）。对于 group 内的子 shape，坐标相对于父 group 左上角",
+      "additionalProperties": false
+    },
+
+    "fill": {
+      "type": "object",
+      "description": "填充。不出现 = 无填充（透明）",
+      "required": ["type"],
+      "properties": {
+        "type":   { "type": "string", "enum": ["solid", "gradient", "none"] },
+        "color":  { "$ref": "#/$defs/color", "description": "仅 type=solid" },
+        "angle":  { "type": "number",  "description": "渐变角度（度），仅 type=gradient，默认 90（从上到下）" },
+        "stops":  {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["color", "pos"],
+            "properties": {
+              "color": { "$ref": "#/$defs/color" },
+              "pos":   { "type": "number", "minimum": 0, "maximum": 1, "description": "渐变位置 0.0~1.0" }
+            },
+            "additionalProperties": false
+          },
+          "description": "仅 type=gradient"
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "line": {
+      "type": "object",
+      "description": "边框/线条。不出现 = 无边框",
+      "properties": {
+        "color": { "$ref": "#/$defs/color" },
+        "width": { "type": "number", "description": "线宽（EMU），0 即无边框" },
+        "dash":  { "type": "string", "enum": ["solid", "dash", "dot", "dash_dot", "long_dash"], "default": "solid" }
+      },
+      "additionalProperties": false
+    },
+
+    "paragraph": {
+      "type": "object",
+      "required": ["r"],
+      "properties": {
+        "align":   { "type": "string", "enum": ["LEFT", "CENTER", "RIGHT", "JUSTIFY", "DISTRIBUTE"], "default": "LEFT" },
+        "level":   { "type": "integer", "default": 0, "minimum": 0, "maximum": 8, "description": "缩进级别" },
+        "bullet":  { "type": "boolean", "default": false },
+        "spacing": { "$ref": "#/$defs/spacing" },
+        "r":       { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/run" } },
+        "_comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "spacing": {
+      "type": "object",
+      "description": "段落间距，不出现 = 使用默认值",
+      "properties": {
+        "before": { "type": "number", "description": "段前间距（EMU）" },
+        "after":  { "type": "number", "description": "段后间距（EMU）" },
+        "line":   { "type": "number", "description": "行间距倍率，如 1.5" }
+      },
+      "additionalProperties": false
+    },
+
+    "run": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text":     { "type": "string" },
+        "font":     { "type": "string",  "description": "字体名称" },
+        "size":     { "type": "number",  "description": "字号（磅）" },
+        "bold":     { "type": "boolean", "default": false },
+        "italic":   { "type": "boolean", "default": false },
+        "underline":{ "type": "boolean", "default": false },
+        "strike":   { "type": "boolean", "default": false, "description": "删除线" },
+        "color":    { "$ref": "#/$defs/color" },
+        "href":     { "type": "string",  "description": "超链接 URL" },
+        "_comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "table_row": {
+      "type": "object",
+      "required": ["cells"],
+      "properties": {
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/cell" }
+        },
+        "_comment": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "cell": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text":       { "type": "string" },
+        "bold":       { "type": "boolean", "default": false },
+        "color":      { "$ref": "#/$defs/color" },
+        "fill":       { "$ref": "#/$defs/color", "description": "单元格背景色" },
+        "align":      { "type": "string", "enum": ["LEFT", "CENTER", "RIGHT"], "default": "LEFT" },
+        "row_span":   { "type": "integer", "default": 1, "minimum": 1 },
+        "col_span":   { "type": "integer", "default": 1, "minimum": 1 },
+        "font":       { "type": "string" },
+        "size":       { "type": "number" },
+        "_comment":   { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "overlap": {
+      "description": "重叠关系，_overlaps 中的一项",
+      "type": "object",
+      "required": ["above", "below"],
+      "properties": {
+        "above":  { "type": "integer", "description": "上层形状的 _id" },
+        "below":  { "type": "integer", "description": "下层形状的 _id" },
+        "region": { "$ref": "#/$defs/bbox", "description": "重叠区域的包围盒（相对于幻灯片）" }
+      },
+      "additionalProperties": false
+    },
+
+    "gap": {
+      "description": "间距关系，_gaps 中的一项。仅计算投影重叠的最近邻相邻元素之间的间距",
+      "type": "object",
+      "required": ["a", "b", "dir", "gap"],
+      "properties": {
+        "a":    { "type": "integer", "description": "参照形状 _id" },
+        "b":    { "type": "integer", "description": "相邻形状 _id" },
+        "dir":  { "type": "string",  "enum": ["h", "v"], "description": "h=水平间距，v=垂直间距" },
+        "gap":  { "type": "integer", "description": "间距值（EMU）" }
+      },
+      "additionalProperties": false
+    },
+
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
+      "description": "颜色 #RRGGBB 或 #AARRGGBB"
+    },
+
+    "auto_shape_subtypes": {
+      "type": "string",
+      "enum": [
+        "RECTANGLE", "ROUNDED_RECTANGLE", "OVAL", "DIAMOND",
+        "TRIANGLE", "RIGHT_TRIANGLE", "PARALLELOGRAM", "TRAPEZOID",
+        "HEXAGON", "OCTAGON", "PLUS", "STAR_5", "STAR_8", "STAR_16",
+        "ARROW_RIGHT", "ARROW_LEFT", "ARROW_UP", "ARROW_DOWN",
+        "CHEVRON", "PENTAGON", "PIE", "MOON", "CLOUD", "HEART",
+        "LIGHTNING_BOLT", "SUN", "SMILEY_FACE", "NO_SYMBOL",
+        "CUBE", "BEVEL", "FOLDED_CORNER", "PLAQUE", "CAN"
+      ]
+    }
+  }
+}

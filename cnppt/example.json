@@ -1,0 +1,161 @@
+{
+  "$schema": "https://cnppt.dev/schema/v2",
+  "width": 12192000,
+  "height": 6858000,
+  "slides": [
+    {
+      "index": 0,
+      "layout": "Title Slide",
+      "bg_color": "#0D1117",
+      "notes": "封面页 — 季度总结开场",
+      "shapes": [
+        {
+          "_id": 1,
+          "type": "auto_shape",
+          "name": "Background",
+          "z": 0,
+          "bbox": { "left": 0, "top": 0, "width": 12192000, "height": 6858000 },
+          "fill": { "type": "gradient", "angle": 180,
+            "stops": [
+              { "color": "#0D1117", "pos": 0.0 },
+              { "color": "#161B22", "pos": 1.0 }
+            ]
+          }
+        },
+        {
+          "_id": 2,
+          "type": "auto_shape",
+          "subtype": "RECTANGLE",
+          "name": "Accent Bar",
+          "z": 1,
+          "bbox": { "left": 600000, "top": 1200000, "width": 120000, "height": 4500000 },
+          "fill": { "type": "solid", "color": "#58A6FF" }
+        },
+        {
+          "_id": 3,
+          "type": "text_box",
+          "name": "Title",
+          "z": 2,
+          "bbox": { "left": 1100000, "top": 1200000, "width": 10000000, "height": 1200000 },
+          "p": [
+            {
+              "align": "LEFT",
+              "r": [
+                { "text": "Q1 2025 季度总结", "font": "Microsoft YaHei", "size": 44, "bold": true, "color": "#FFFFFF" }
+              ]
+            }
+          ]
+        },
+        {
+          "_id": 4,
+          "type": "text_box",
+          "name": "Subtitle",
+          "z": 3,
+          "bbox": { "left": 1100000, "top": 2500000, "width": 10000000, "height": 500000 },
+          "p": [
+            {
+              "align": "LEFT",
+              "r": [
+                { "text": "产品线营收与用户增长概览", "font": "Microsoft YaHei", "size": 18, "color": "#8B949E" }
+              ]
+            }
+          ]
+        },
+        {
+          "_id": 5,
+          "type": "text_box",
+          "name": "Left Header",
+          "z": 4,
+          "bbox": { "left": 1100000, "top": 3400000, "width": 4800000, "height": 600000 },
+          "p": [
+            {
+              "align": "LEFT",
+              "r": [
+                { "text": "核心指标", "font": "Microsoft YaHei", "size": 24, "bold": true, "color": "#58A6FF" }
+              ]
+            }
+          ]
+        },
+        {
+          "_id": 6,
+          "type": "table",
+          "name": "Metrics",
+          "z": 5,
+          "bbox": { "left": 1100000, "top": 4200000, "width": 4800000, "height": 2200000 },
+          "col_widths": [2400000, 2400000],
+          "rows": [
+            { "cells": [
+              { "text": "指标", "bold": true, "color": "#FFFFFF", "fill": "#21262D" },
+              { "text": "数值", "bold": true, "color": "#FFFFFF", "fill": "#21262D" }
+            ]},
+            { "cells": [
+              { "text": "月活用户" },
+              { "text": "2,847 万", "color": "#3FB950" }
+            ]},
+            { "cells": [
+              { "text": "季度营收" },
+              { "text": "¥12.6 亿", "color": "#3FB950" }
+            ]},
+            { "cells": [
+              { "text": "同比增幅" },
+              { "text": "+23.5%", "color": "#3FB950" }
+            ]}
+          ]
+        },
+        {
+          "_id": 7,
+          "type": "text_box",
+          "name": "Right Header",
+          "z": 6,
+          "bbox": { "left": 6600000, "top": 3400000, "width": 5000000, "height": 600000 },
+          "p": [
+            {
+              "align": "LEFT",
+              "r": [
+                { "text": "增长趋势", "font": "Microsoft YaHei", "size": 24, "bold": true, "color": "#58A6FF" }
+              ]
+            }
+          ]
+        },
+        {
+          "_id": 8,
+          "type": "picture",
+          "name": "Trend Chart",
+          "z": 7,
+          "bbox": { "left": 6600000, "top": 4200000, "width": 5000000, "height": 2200000 },
+          "src": "charts/q1_trend.png"
+        },
+        {
+          "_id": 9,
+          "type": "auto_shape",
+          "subtype": "ROUNDED_RECTANGLE",
+          "name": "Badge NEW",
+          "z": 8,
+          "bbox": { "left": 10600000, "top": 3400000, "width": 1400000, "height": 600000 },
+          "fill": { "type": "solid", "color": "#DA3633" },
+          "p": [
+            {
+              "align": "CENTER",
+              "r": [
+                { "text": "NEW", "font": "Microsoft YaHei", "size": 18, "bold": true, "color": "#FFFFFF" }
+              ]
+            }
+          ],
+          "_comment": "LLM 编辑时如需要调整文案颜色，改 run.color 即可"
+        }
+      ],
+      "_overlaps": [
+        { "above": 3, "below": 1, "region": { "left": 1100000, "top": 1200000, "width": 10000000, "height": 1200000 } },
+        { "above": 9, "below": 8, "region": { "left": 10600000, "top": 4200000, "width": 1000000, "height": 1400000 } }
+      ],
+      "_gaps": [
+        { "a": 3, "b": 4, "dir": "v", "gap": 100000 },
+        { "a": 4, "b": 5, "dir": "v", "gap": 400000 },
+        { "a": 5, "b": 6, "dir": "v", "gap": 200000 },
+        { "a": 5, "b": 7, "dir": "h", "gap": 700000 },
+        { "a": 6, "b": 8, "dir": "h", "gap": 700000 }
+      ]
+    }
+  ],
+  "_comment": "PPX 中间格式 v2 示例 — Q1 季度总结封面页"
+}
