@@ -644,6 +644,7 @@ Builder（`cnppt/builder.py`）**不会**还原 JSON 中的所有字段。了解
 | Slide | `index`, `layout`, `notes`, `_overlaps`, `_gaps` | 版式名称丢失；备注丢失；幻灯片顺序按数组排列；空间数据仅供阅读 |
 | Shape | `_id`, `name`, `z`, `flip_h`, `flip_v` | ID 和名称自动分配；z-order 按数组顺序；翻转不应用 |
 | Shape | `role`（placeholder） | 占位符变为普通文本框；角色丢失 |
+| Shape | `_image_content_type`, `_image_size`（picture） | 图片只读元数据；schema 已纳入白名单但 builder 不消费 |
 | 段落 | `spacing`（before/after/line）, `bullet` | 段落间距和项目符号不还原 |
 | 边框 | `dash` | 边框虚线样式不还原 |
 | 填充 | `stops`（gradient） | 多停止点渐变被简化为基本渐变 |

@@ -644,6 +644,7 @@ The builder (`cnppt/builder.py`) does **not** restore every field from the JSON.
 | Slide | `index`, `layout`, `notes`, `_overlaps`, `_gaps` | Layout name lost; notes lost; slide order follows array order; spatial data is read-only |
 | Shape | `_id`, `name`, `z`, `flip_h`, `flip_v` | IDs and names are auto-assigned; z-order follows array order; flips not applied |
 | Shape | `role` (placeholder) | Placeholders become plain text boxes; role is lost |
+| Shape | `_image_content_type`, `_image_size` (picture) | Read-only image metadata; schema-whitelisted but not consumed by builder |
 | Paragraph | `spacing` (before/after/line), `bullet` | Paragraph spacing and bullets are not restored |
 | Line | `dash` | Border dash style is not restored |
 | Fill | `stops` (gradient) | Multi-stop gradients are simplified to basic gradient |
